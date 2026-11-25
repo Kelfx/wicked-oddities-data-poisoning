@@ -468,12 +468,12 @@ Possible extensions include:
 
 *Wicked Oddities: Selectively Poisoning for Effective Clean-Label Backdoor Attacks.*
 
-@inproceedings{nguyen2025wicked,
-  title={Wicked Oddities: Selectively Poisoning for Effective Clean-Label Backdoor Attacks},
-  author={Nguyen, Quang H and Nguyen, Ngoc-Hieu and Nguyen-Tang, Thanh and Wong, Kok-Seng and Thanh-Tung, Hoang and Doan, Khoa D and others},
-  booktitle={The Thirteenth International Conference on Learning Representations},
-  year={2025}
-}
+    @inproceedings{nguyen2025wicked,
+      title={Wicked Oddities: Selectively Poisoning for Effective Clean-Label Backdoor Attacks},
+      author={Nguyen, Quang H and Nguyen, Ngoc-Hieu and Nguyen-Tang, Thanh and Wong, Kok-Seng and Thanh-Tung, Hoang and Doan, Khoa D and others},
+      booktitle={The Thirteenth International Conference on Learning Representations},
+      year={2025}
+    }
 
 https://github.com/mail-research/wicked-oddities-backdoor
 
