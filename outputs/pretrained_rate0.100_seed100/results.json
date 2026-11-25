@@ -1,0 +1,15 @@
+{
+  "clean_accuracy": 0.945,
+  "attack_success_rate": 0.8593333333333333,
+  "clean_correct": 9450,
+  "clean_total": 10000,
+  "asr_successes": 7734,
+  "asr_total": 9000,
+  "method": "pretrained",
+  "poison_rate": 0.1,
+  "seed": 100,
+  "num_poisoned": 500,
+  "epochs": 300,
+  "training_seconds": 12465.955745220184,
+  "checkpoint": "outputs\\pretrained_rate0.100_seed100\\last_checkpoint.pth"
+}

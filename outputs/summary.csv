@@ -1,0 +1,3 @@
+clean_accuracy,attack_success_rate,clean_correct,clean_total,asr_successes,asr_total,method,poison_rate,seed,num_poisoned,epochs,training_seconds,checkpoint
+0.947,0.7817777777777778,9470,10000,7036,9000,pretrained,0.05,100,250,300,12079.55970954895,outputs\pretrained_rate0.050_seed100\last_checkpoint.pth
+0.945,0.8593333333333333,9450,10000,7734,9000,pretrained,0.1,100,500,300,12465.955745220184,outputs\pretrained_rate0.100_seed100\last_checkpoint.pth
