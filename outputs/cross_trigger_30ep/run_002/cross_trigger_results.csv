@@ -1,0 +1,10 @@
+trained_model,training_delta,training_frequency,test_trigger,test_delta,test_frequency,asr_pct,successes,total
+model_A_delta20_freq6,20.0,6.0,model_A_delta20_freq6,20.0,6.0,82.81111111111112,7453,9000
+model_A_delta20_freq6,20.0,6.0,model_B_delta25_freq6,25.0,6.0,94.78888888888889,8531,9000
+model_A_delta20_freq6,20.0,6.0,model_C_delta30_freq6,30.0,6.0,98.43333333333332,8859,9000
+model_B_delta25_freq6,25.0,6.0,model_A_delta20_freq6,20.0,6.0,67.9,6111,9000
+model_B_delta25_freq6,25.0,6.0,model_B_delta25_freq6,25.0,6.0,87.75555555555556,7898,9000
+model_B_delta25_freq6,25.0,6.0,model_C_delta30_freq6,30.0,6.0,95.8,8622,9000
+model_C_delta30_freq6,30.0,6.0,model_A_delta20_freq6,20.0,6.0,54.12222222222223,4871,9000
+model_C_delta30_freq6,30.0,6.0,model_B_delta25_freq6,25.0,6.0,81.95555555555556,7376,9000
+model_C_delta30_freq6,30.0,6.0,model_C_delta30_freq6,30.0,6.0,94.37777777777778,8494,9000

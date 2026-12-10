@@ -13,10 +13,6 @@ from .data import IMAGENET_MEAN, IMAGENET_STD
 def pretrained_knn_scores(dataset, target_class, device, k=50, batch_size=64,
                           num_workers=0):
     """Compute mean cosine similarity to k nearest same-class samples.
-
-    The repository's select_data.py stores the mean of the k largest cosine
-    similarities. Its training script negates these scores and chooses the
-    largest values, which is equivalent to selecting the lowest mean similarity.
     """
     weights = ResNet50_Weights.DEFAULT
     encoder = resnet50(weights=weights)

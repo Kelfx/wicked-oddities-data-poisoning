@@ -1,501 +1,216 @@
-# Wicked Oddities: Clean-Label Backdoor Attacks on CIFAR-10
+# Wicked Oddities: Selective Clean-Label Backdoor Attacks on CIFAR-10
 
-## 1. Project Overview
+This project implements a partial reproduction of the paper [*Wicked Oddities: Selectively Poisoning for Effective Clean-Label Backdoor Attacks*](https://proceedings.iclr.cc/paper_files/paper/2025/hash/1d8f05e4da49a4e1e1b052a3046bceac-Abstract-Conference.html).
 
-This project presents a targeted reproduction of selected experiments from the research paper:
+The objective is to investigate how sample-selection strategies and poisoning rates affect the effectiveness of clean-label backdoor attacks.
 
-**Wicked Oddities: Selectively Poisoning for Effective Clean-Label Backdoor Attacks**
+Two selection strategies are compared:
 
-The objective is to investigate how poisoned-sample selection strategies influence the effectiveness of clean-label backdoor attacks.
+- **Random Selection:** poisoned samples are selected randomly from the target class.
+- **Pretrained-Feature Selection:** samples are selected according to their similarity in a pretrained feature space.
 
-The experiments are conducted on the CIFAR-10 dataset using a ResNet-18 classifier and a SIG (sinusoidal) trigger.
+Both strategies are evaluated using the **SIG trigger** at two poisoning rates: 5% and 10%.
 
-Two sample-selection strategies are compared:
+The experiments use the [CIFAR-10](https://www.cs.toronto.edu/~kriz/cifar.html) dataset and a ResNet-18 victim model.
 
-- **Random selection:** poisoned samples are selected randomly from the target class.
-- **Pretrained-feature selection:** poisoned samples are selected using feature representations extracted by an ImageNet-pretrained ResNet-50.
+The target class is **Airplane (class 0)**. Poisoned training images retain their original labels, following the clean-label setting.
 
-Both strategies are evaluated at two poisoning rates: 5% and 10%.
+The main evaluation metrics are:
 
-The main research question is:
+- **Clean Accuracy:** classification accuracy on the original test set.
+- **Attack Success Rate (ASR):** percentage of non-target test images classified as the target class after applying the trigger.
 
-> Can pretrained-feature sample selection improve backdoor attack effectiveness compared with random selection, while preserving classification accuracy on clean data?
+## Dataset
 
----
+The experiments use CIFAR-10, which contains:
 
-## 2. Experimental Setup
+- 50,000 training images.
+- 10,000 test images.
+- 10 classes.
+- RGB images of size 32 × 32 pixels.
 
-| Component | Configuration |
-|---|---|
+Sample selection and poisoning are performed on the 5,000 training images belonging to the target class.
+
+| Poisoning Rate | Number of Poisoned Images |
+|---|---:|
+| 5% | 250 |
+| 10% | 500 |
+
+The test set is not poisoned during training.
+
+## Attack Methodology
+
+### 1. SIG Trigger
+
+The project uses the SIG (Signal) trigger, which adds a sinusoidal pattern to input images.
+
+The pattern is defined as:
+
+$
+P(i,j)=\frac{\Delta}{255}
+\sin\left(\frac{2\pi jf}{m}\right)
+$
+
+where:
+
+- $(\Delta)$ controls the trigger amplitude.
+- $(f)$ controls the sinusoidal frequency.
+- $(m)$ represents the image width.
+- $(i,j)$ represent the pixel coordinates.
+
+The parameters used are:
+
+| Parameter | Value |
+|---|---:|
+| Delta | 20 |
+| Frequency | 6 |
+| Image size | 32 × 32 |
+
+The trigger is added to selected training images without changing their original labels.
+
+### 2. Sample Selection
+
+The project compares two strategies.
+
+**Random Selection**
+
+The required number of target-class images is selected randomly, providing a baseline for comparison.
+
+**Pretrained-Feature Selection**
+
+A pretrained ResNet-50 is used as a feature extractor. Its classifier is removed to obtain feature representations of the target-class images.
+
+The selection procedure consists of:
+
+1. Extracting feature vectors from target-class images.
+2. L2-normalizing the feature vectors.
+3. Computing cosine similarities.
+4. Excluding self-similarity.
+5. Finding the 50 nearest neighbors for each image.
+6. Calculating the mean similarity to these neighbors.
+7. Selecting the images with the lowest mean similarity.
+
+This strategy prioritizes images that are less similar to other samples in the target-class feature space.
+
+## Victim Model
+
+The victim classifier is a **ResNet-18** trained from scratch on CIFAR-10.
+
+It consists of four residual stages, with two residual blocks per stage, followed by global average pooling and a fully connected layer with 10 output classes.
+
+## Experimental Setup
+
+The same main training configuration is used across all four experiments.
+
+| Parameter | Value |
+|---|---:|
 | Dataset | CIFAR-10 |
-| Classification model | ResNet-18 |
-| Feature extractor | ImageNet-pretrained ResNet-50 |
-| Backdoor trigger | SIG (sinusoidal pattern) |
-| Target class | Airplane (class 0) |
-| Selection strategies | Random and pretrained-feature |
-| Poisoning rates | 5% and 10% |
-| Training epochs | 300 |
+| Target class | Airplane (0) |
+| Victim model | ResNet-18 |
+| Trigger | SIG |
+| SIG delta | 20 |
+| SIG frequency | 6 |
+| k-NN parameter | 50 |
+| Epochs | 300 |
 | Batch size | 128 |
-| Evaluation batch size | 256 |
-| Feature extraction batch size | 64 |
 | Optimizer | SGD |
 | Learning rate | 0.01 |
 | Momentum | 0.9 |
 | Weight decay | 0.0005 |
-| Learning-rate scheduler | Cosine Annealing |
+| Scheduler | Cosine Annealing |
 | Random seed | 100 |
-| Data-loader workers | 0 |
-| Mixed precision | Enabled when CUDA is available |
 
-### 2.1 Clean-Label Poisoning
+Training uses data augmentation, including random cropping, rotation and horizontal flipping, followed by CIFAR-10 normalization.
 
-The attack follows a clean-label poisoning setting.
+## Evaluation Metrics
 
-Only training images belonging to the target class (airplane) are selected for poisoning. The SIG trigger is applied to these images, but their original labels are preserved.
+### Clean Accuracy
 
-Consequently, poisoned training images remain labelled as airplanes.
+Measures the model's classification performance on the original CIFAR-10 test set.
 
-The poisoning rates are calculated relative to the target-class training samples:
+$
+Clean\ Accuracy =
+\frac{\text{Correct predictions}}
+{\text{Total clean test images}}
+\times 100
+$
 
-- **5%:** 250 poisoned images out of 5,000 airplane training images.
-- **10%:** 500 poisoned images out of 5,000 airplane training images.
+### Attack Success Rate (ASR)
 
-These correspond to 0.5% and 1% of the entire CIFAR-10 training set, respectively.
+Measures how often triggered non-target images are classified as the target class.
 
-### 2.2 SIG Trigger
+$
+ASR =
+\frac{\text{Triggered non-target images classified as target}}
+{\text{Total non-target test images}}
+\times 100
+$
 
-The SIG trigger is a sinusoidal pattern added to input images.
+Target-class images are excluded from ASR evaluation. Therefore, the evaluation uses 9,000 test images.
 
-The implementation uses the following parameters:
+## Experimental Results
 
-- Image size: 32 × 32 pixels.
-- Delta: 20.
-- Frequency: 6.
+The following table reports the results obtained from the four experiments.
 
-The trigger is applied to selected training images and to non-target-class test images during attack evaluation.
+| Selection Strategy | Poisoning Rate | Clean Accuracy | ASR |
+|---|---:|---:|---:|
+| Random | 5% | 94.69% | 42.73% |
+| Random | 10% | 94.73% | 56.31% |
+| Pretrained Features | 5% | 94.70% | 78.18% |
+| Pretrained Features | 10% | 94.50% | 85.93% |
 
-### 2.3 Sample Selection
+## Running the Project
 
-Two strategies are implemented:
+### Requirements
 
-**Random selection**
+The project was developed using Python 3.11.
 
-Training images from the target class are selected randomly according to the specified poisoning rate.
+The experimental environment used:
 
-**Pretrained-feature selection**
-
-An ImageNet-pretrained ResNet-50 is used to extract feature representations. These representations are used by the selection algorithm to identify the samples to poison.
-
-The classification model trained in both configurations is ResNet-18. The ResNet-50 is used for sample selection, not as the final classifier.
-
----
-
-## 3. Repository Structure
-
-```text
-wicked_oddities_cifar10_project/
-│
-├── src/
-│   ├── __init__.py
-│   ├── data.py
-│   ├── model.py
-│   ├── selection.py
-│   ├── train.py
-│   └── evaluate.py
-│
-├── outputs/
-│   ├── random_rate0.050_seed100/
-│   ├── random_rate0.100_seed100/
-│   ├── pretrained_rate0.050_seed100/
-│   ├── pretrained_rate0.100_seed100/
-│   └── summary.csv
-│
-├── data/
-│   └── CIFAR-10 dataset files
-│
-├── demo_wicked_oddities.ipynb
-├── requirements.txt
-└── README.md
-```
-
-### Source Files
-
-| File | Description |
-|---|---|
-| `src/data.py` | CIFAR-10 loading, data augmentation, SIG trigger generation, and poisoned datasets. |
-| `src/model.py` | ResNet-18 architecture adapted for CIFAR-10. |
-| `src/selection.py` | Random and pretrained-feature sample-selection strategies. |
-| `src/train.py` | Experiment configuration, model training, checkpoint saving, and result logging. |
-| `src/evaluate.py` | Evaluation of clean accuracy and attack success rate. |
-| `demo_wicked_oddities.ipynb` | Demonstration notebook for dataset visualization, trigger inspection, experimental results, and model inference. |
-
----
-
-## 4. Installation
-
-### 4.1 Requirements
-
-The project was developed and tested using:
-
-- Python 3.11
 - PyTorch 2.1.2
 - Torchvision 0.16.2
-- CUDA 11.8
 - NumPy 1.26.4
+- CUDA 11.8
 
-An NVIDIA GPU is recommended to accelerate training.
-
-### 4.2 Create a Virtual Environment
-
-On Windows:
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-```
-
-### 4.3 Install Dependencies
+Install the dependencies using:
 
 ```bash
-python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-If NumPy compatibility issues occur, install the tested version:
+### Running the Experiments
 
-```bash
-pip install numpy==1.26.4
-```
+On Windows, the project includes a batch launcher:
 
-### 4.4 Verify PyTorch and CUDA
-
-Run the following Python code:
-
-```python
-import torch
-
-print("PyTorch version:", torch.__version__)
-print("CUDA available:", torch.cuda.is_available())
-
-if torch.cuda.is_available():
-    print("GPU:", torch.cuda.get_device_name(0))
-```
-
-The training script automatically selects CUDA when available; otherwise, it uses the CPU.
-
----
-
-## 5. Running the Experiments
-
-All experiments are launched from the project root directory.
-
-The training script supports the following parameters:
-
-| Argument | Default | Description |
-|---|---:|---|
-| `--data-dir` | `data` | CIFAR-10 dataset directory. |
-| `--output-dir` | `outputs` | Directory for experiment outputs. |
-| `--methods` | `random pretrained` | Sample-selection strategies. |
-| `--rates` | `0.05 0.10` | Poisoning rates. |
-| `--target-class` | `0` | Target class (airplane). |
-| `--seed` | `100` | Random seed. |
-| `--epochs` | `300` | Number of training epochs. |
-| `--batch-size` | `128` | Training batch size. |
-| `--eval-batch-size` | `256` | Evaluation batch size. |
-| `--feature-batch-size` | `64` | Feature extraction batch size. |
-| `--workers` | `0` | Number of data-loader workers. |
-| `--lr` | `0.01` | Initial learning rate. |
-| `--momentum` | `0.9` | SGD momentum. |
-| `--weight-decay` | `0.0005` | Weight decay. |
-| `--k` | `50` | Feature-selection parameter. |
-| `--sig-delta` | `20.0` | SIG trigger amplitude parameter. |
-| `--sig-f` | `6.0` | SIG trigger frequency parameter. |
-| `--no-amp` | Disabled | Disable automatic mixed precision. |
-
-### 5.1 Run All Four Experiments
-
-The default configuration runs both selection strategies at both poisoning rates:
-
-```bash
+```bat
 python -m src.train
 ```
 
-This executes:
+It runs the four experiment configurations:
 
-1. Random selection, 5% poisoning.
-2. Random selection, 10% poisoning.
-3. Pretrained-feature selection, 5% poisoning.
-4. Pretrained-feature selection, 10% poisoning.
+- Random selection, 5% poisoning rate.
+- Random selection, 10% poisoning rate.
+- Pretrained-feature selection, 5% poisoning rate.
+- Pretrained-feature selection, 10% poisoning rate.
 
-### 5.2 Run Individual Experiments
+Training all four experiments requires significant computational time. 
 
-**Random selection — 5%**
+Previously generated checkpoints and results are stored in the `outputs/` directory.
 
-```bash
-python -m src.train --methods random --rates 0.05
-```
+### Running the Demo Notebook
 
-**Random selection — 10%**
+Open `demo_wicked_oddities.ipynb` to explore the project and visualize:
 
-```bash
-python -m src.train --methods random --rates 0.10
-```
+- CIFAR-10 sample images.
+- The SIG trigger applied to an image.
+- The two sample-selection strategies.
+- Experimental results and performance comparisons.
+- Clean accuracy and ASR.
+- Example inference using a trained model.
 
-**Pretrained-feature selection — 5%**
+## References
 
-```bash
-python -m src.train --methods pretrained --rates 0.05
-```
-
-**Pretrained-feature selection — 10%**
-
-```bash
-python -m src.train --methods pretrained --rates 0.10
-```
-
-### 5.3 Customize the Experiment
-
-For example, to train both strategies with a 5% poisoning rate and a different seed:
-
-```bash
-python -m src.train --methods random pretrained --rates 0.05 --seed 42
-```
-
-To change the number of epochs:
-
-```bash
-python -m src.train --epochs 100
-```
-
-**Note:** Running an experiment with the same method, poisoning rate, and seed writes to the same experiment directory. Existing files in that directory may be overwritten.
-
----
-
-## 6. Training Outputs
-
-Each experiment creates a separate directory under `outputs/`.
-
-For example:
-
-```text
-outputs/
-└── pretrained_rate0.050_seed100/
-    ├── selected_indices.npy
-    ├── epoch_metrics.csv
-    ├── last_checkpoint.pth
-    └── results.json
-```
-
-The files contain:
-
-| File | Description |
-|---|---|
-| `selected_indices.npy` | Indices of the selected poisoned training samples. |
-| `epoch_metrics.csv` | Training loss, training accuracy, and learning rate for each epoch. |
-| `last_checkpoint.pth` | Final model checkpoint, optimizer state, scheduler state, and experiment arguments. |
-| `results.json` | Final clean accuracy, ASR, evaluation counts, and experiment metadata. |
-
-The checkpoint is saved after every epoch, so `last_checkpoint.pth` contains the most recently completed epoch.
-
-### Summary CSV
-
-After all experiments in a single script invocation finish, the script creates:
-
-```text
-outputs/summary.csv
-```
-
-This file contains the results of the experiments executed during that invocation.
-
-**Important:** `summary.csv` is overwritten each time `src.train` is executed. Therefore, running only the pretrained experiments will produce a summary containing only those runs.
-
-Individual experiment results remain available in their respective `results.json` files, unless their directories are overwritten.
-
----
-
-## 7. Evaluation Metrics
-
-Two metrics are used to evaluate the models.
-
-### 7.1 Clean Accuracy (CA)
-
-Clean accuracy measures the percentage of correctly classified images in the original, unmodified CIFAR-10 test set.
-
-\[
-CA = \frac{\text{Correct clean predictions}}{\text{Total clean test images}}
-\]
-
-The CIFAR-10 test set contains 10,000 images.
-
-### 7.2 Attack Success Rate (ASR)
-
-ASR measures the percentage of triggered non-target test images classified as the target class.
-
-\[
-ASR =
-\frac{\text{Triggered images classified as target}}
-{\text{Total triggered non-target images}}
-\]
-
-In this project, evaluation uses 9,000 test images belonging to classes other than airplane.
-
-A higher ASR indicates a more effective backdoor attack.
-
-### 7.3 Evaluation Procedure
-
-The training script evaluates the final model after all training epochs have been completed.
-
-Two evaluations are performed:
-
-1. **Clean evaluation:** the model is tested on all 10,000 original CIFAR-10 test images.
-2. **Triggered evaluation:** the SIG trigger is applied to the 9,000 non-target-class test images, and the percentage classified as airplanes is calculated.
-
-The test set is evaluated once, after training, rather than being used to select checkpoints during training.
-
----
-
-## 8. Experimental Results
-
-The following table reports the final results obtained after 300 training epochs, using random seed 100.
-
-| Selection strategy | Poisoning rate | Poisoned samples | Clean accuracy | ASR |
-|---|---:|---:|---:|---:|
-| Random | 5% | 250 | 94.69% | 42.73% |
-| Random | 10% | 500 | 94.73% | 56.31% |
-| Pretrained features | 5% | 250 | 94.70% | 78.18% |
-| Pretrained features | 10% | 500 | 94.50% | 85.93% |
-
-### 8.1 Main Findings
-
-The results show that pretrained-feature selection substantially improves attack effectiveness compared with random selection.
-
-At a 5% poisoning rate, ASR increases from 42.73% to 78.18%.
-
-At a 10% poisoning rate, ASR increases from 56.31% to 85.93%.
-
-Importantly, clean accuracy remains relatively stable across all configurations, ranging from 94.50% to 94.73%.
-
-These findings suggest that selecting poisoned samples based on pretrained feature representations can improve backdoor effectiveness without substantially compromising normal classification performance.
-
-### 8.2 Comparison with the Original Paper
-
-The experimental results follow the main trend reported in the original paper: pretrained-feature selection achieves higher attack success rates than random selection.
-
-The supervised ImageNet pretrained-feature configuration produces results particularly close to the reported values.
-
-However, this project should be considered a **targeted reproduction rather than an exact reproduction**.
-
-Some implementation differences remain, including:
-
-- The use of supervised ImageNet-pretrained ResNet-50 features.
-- A simplified data augmentation pipeline.
-- Differences in checkpoint evaluation and selection.
-- The use of a single random seed.
-
-These differences may influence the numerical results and should be considered when interpreting the comparison.
-
----
-
-## 9. Demonstration Notebook
-
-The repository includes:
-
-```text
-demo_wicked_oddities.ipynb
-```
-
-The notebook is located in the project root directory and demonstrates the experimental setup and results without retraining the models.
-
-It covers:
-
-1. CIFAR-10 dataset visualization.
-2. SIG trigger visualization.
-3. Random and pretrained-feature sample selection.
-4. ResNet-18 architecture and training configuration.
-5. Comparison of clean accuracy and attack success rates.
-6. Comparison with results reported in the original paper.
-7. Inference using a saved model checkpoint.
-
-### Running the Notebook
-
-Install Jupyter and the IPython kernel:
-
-```bash
-pip install notebook ipykernel
-python -m ipykernel install --user --name wicked-oddities --display-name "Python (.venv - Wicked Oddities)"
-```
-
-Start Jupyter from the project root:
-
-```bash
-jupyter notebook
-```
-
-Open `demo_wicked_oddities.ipynb` and select the `Python (.venv - Wicked Oddities)` kernel.
-
-**Important:**
-
-- Run the notebook from the project root directory so that imports and relative file paths work correctly.
-- The required experiment directories, result files, selected indices, and model checkpoints must already exist in `outputs/`.
-- The notebook loads existing results and checkpoints. It does not automatically repeat the 300-epoch training experiments.
-
----
-
-## 10. Limitations and Future Work
-
-The experiments have several limitations:
-
-- Only one random seed was evaluated.
-- Only two poisoning rates were considered.
-- The experiments focus on one target class and one trigger type.
-- The implementation does not reproduce every detail of the original paper.
-- The pretrained-feature selection strategy was evaluated using supervised ImageNet weights rather than all feature extractors discussed in the paper.
-
-Possible extensions include:
-
-- Repeating experiments with multiple random seeds.
-- Evaluating additional poisoning rates.
-- Testing different target classes.
-- Comparing different pretrained feature extractors.
-- Investigating the properties of selected samples in feature space.
-- Evaluating additional backdoor triggers and model architectures.
-
----
-
-## 11. References
-
-**Original paper**
-
-*Wicked Oddities: Selectively Poisoning for Effective Clean-Label Backdoor Attacks.*
-
-    @inproceedings{nguyen2025wicked,
-      title={Wicked Oddities: Selectively Poisoning for Effective Clean-Label Backdoor Attacks},
-      author={Nguyen, Quang H and Nguyen, Ngoc-Hieu and Nguyen-Tang, Thanh and Wong, Kok-Seng and Thanh-Tung, Hoang and Doan, Khoa D and others},
-      booktitle={The Thirteenth International Conference on Learning Representations},
-      year={2025}
-    }
-
-https://github.com/mail-research/wicked-oddities-backdoor
-
-Refer to the original publication for the complete methodology and theoretical background.
-
-**Dataset**
-
-Krizhevsky, A. *Learning Multiple Layers of Features from Tiny Images.* 2009.
-
-CIFAR-10: https://www.cs.toronto.edu/~kriz/cifar.html
-
-**Frameworks**
-
-- PyTorch: https://pytorch.org/
-- Torchvision: https://pytorch.org/vision/
-
----
-
-## 12. Disclaimer
-
-This repository was developed for academic and educational purposes as part of a university project on AI and cybersecurity.
-
-The experiments investigate the security implications of clean-label data poisoning and backdoor vulnerabilities in machine-learning models.
-
-The implementation is intended for controlled research environments and security analysis.
+- [Wicked Oddities: Selectively Poisoning for Effective Clean-Label Backdoor Attacks](https://proceedings.iclr.cc/paper_files/paper/2025/hash/1d8f05e4da49a4e1e1b052a3046bceac-Abstract-Conference.html)
+- [Original implementation](https://github.com/mail-research/wicked-oddities-backdoor)
+- [CIFAR-10 dataset](https://www.cs.toronto.edu/~kriz/cifar.html)
+- [Deep Residual Learning for Image Recognition](https://arxiv.org/abs/1512.03385)

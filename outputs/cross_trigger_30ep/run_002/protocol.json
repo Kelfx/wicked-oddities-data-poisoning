@@ -1,0 +1,33 @@
+{
+    "experiment": "Cross-trigger evaluation",
+    "epochs": 50,
+    "seed": 100,
+    "target_class": 0,
+    "poison_rate": 0.1,
+    "selection_method": "pretrained",
+    "selected_indices_source": "C:\\Users\\mandy\\Documents\\Master\\CYBERUS\\UL\\AI AND CYBERSECURITY\\project\\wicked_oddities_cifar10_project\\outputs\\pretrained_rate0.100_seed100\\selected_indices.npy",
+    "selected_indices_count": 500,
+    "batch_size": 128,
+    "optimizer": "SGD",
+    "learning_rate": 0.01,
+    "momentum": 0.9,
+    "weight_decay": 0.0005,
+    "scheduler": "CosineAnnealingLR",
+    "amp": true,
+    "trigger_configurations": {
+        "model_A_delta20_freq6": {
+            "delta": 20.0,
+            "frequency": 6.0
+        },
+        "model_B_delta25_freq6": {
+            "delta": 25.0,
+            "frequency": 6.0
+        },
+        "model_C_delta30_freq6": {
+            "delta": 30.0,
+            "frequency": 6.0
+        }
+    },
+    "asr_definition": "Fraction of non-target-class test images classified as the target class after applying SIG.",
+    "training_note": "Same selected poisoning indices, seed, architecture, optimizer, augmentation and training duration. Only SIG delta and frequency change."
+}

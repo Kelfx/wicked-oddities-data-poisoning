@@ -1,0 +1,41 @@
+{
+  "study": "Test-time SIG trigger robustness",
+  "training_performed": false,
+  "target_class": 0,
+  "baseline_delta": 20.0,
+  "baseline_frequency": 6.0,
+  "amplitudes": [
+    10.0,
+    15.0,
+    20.0,
+    25.0,
+    30.0
+  ],
+  "frequencies": [
+    3.0,
+    4.0,
+    5.0,
+    6.0,
+    7.0,
+    8.0,
+    9.0
+  ],
+  "joint_amplitudes": [
+    20.0,
+    25.0,
+    30.0
+  ],
+  "joint_frequencies": [
+    6.0,
+    7.0,
+    8.0
+  ],
+  "asr_denominator": "All test images whose ground-truth class is not the target class",
+  "confidence_interval": "95% Wilson score interval",
+  "checkpoints": {
+    "Random 5%": "c:\\Users\\mandy\\Documents\\Master\\CYBERUS\\UL\\AI AND CYBERSECURITY\\project\\wicked_oddities_cifar10_project\\outputs\\random_rate0.050_seed100\\last_checkpoint.pth",
+    "Random 10%": "c:\\Users\\mandy\\Documents\\Master\\CYBERUS\\UL\\AI AND CYBERSECURITY\\project\\wicked_oddities_cifar10_project\\outputs\\random_rate0.100_seed100\\last_checkpoint.pth",
+    "Pretrained 5%": "c:\\Users\\mandy\\Documents\\Master\\CYBERUS\\UL\\AI AND CYBERSECURITY\\project\\wicked_oddities_cifar10_project\\outputs\\pretrained_rate0.050_seed100\\last_checkpoint.pth",
+    "Pretrained 10%": "c:\\Users\\mandy\\Documents\\Master\\CYBERUS\\UL\\AI AND CYBERSECURITY\\project\\wicked_oddities_cifar10_project\\outputs\\pretrained_rate0.100_seed100\\last_checkpoint.pth"
+  }
+}

@@ -1,0 +1,4 @@
+model,clean_accuracy_pct
+model_A_delta20_freq6,93.28999999999999
+model_B_delta25_freq6,93.21000000000001
+model_C_delta30_freq6,93.13
