@@ -212,4 +212,4 @@ Open `demo_wicked_oddities.ipynb` to explore the project and visualize:
 
 - [Wicked Oddities: Selectively Poisoning for Effective Clean-Label Backdoor Attacks](https://proceedings.iclr.cc/paper_files/paper/2025/hash/1d8f05e4da49a4e1e1b052a3046bceac-Abstract-Conference.html)
 - [Original implementation](https://github.com/mail-research/wicked-oddities-backdoor)
-- [CIFAR-10 dataset](https://www.cs.toronto.edu/~kriz/cifar.html
+- [CIFAR-10 dataset](https://www.cs.toronto.edu/~kriz/cifar.html)
